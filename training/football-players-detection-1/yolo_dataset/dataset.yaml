@@ -1,0 +1,10 @@
+path: C:\Users\TobyHui\Desktop\Code\football\football_analysis\training\football-players-detection-1\yolo_dataset
+train: train/images
+val: val/images
+test: test/images
+nc: 4
+names:
+- ball
+- goal
+- goalkeeper
+- player

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git config:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\nAdd comprehensive football analysis system with advanced features\n\nMajor enhancements:\n- Player Re-ID system with appearance-based features and temporal smoothing\n- Complete player statistics tracking (movement, ball interaction, tactical analysis)\n- Formation detection (6 common formations: 4-4-2, 4-3-3, etc.)\n- Field detection and perspective transformation with adaptive homography\n- Player height calibration for accurate distance measurements\n- Jersey OCR for player identification (pytesseract-based)\n- Statistics visualization (heat maps, charts, HTML reports)\n- Multi-format export (JSON, CSV, HTML reports)\n\nNew modules:\n- player_reid/: Re-identification with temporal consistency\n- player_statistics/: Comprehensive analytics and tactical analysis\n- field_detector/: Field line detection and calibration\n- player_height_calibrator/: Height-based distance estimation\n\nTraining data:\n- Custom YOLO training dataset (football-players-detection-1)\n- Trained model weights (best.pt, yolo11n.pt, yolov8n.pt, yolov5xu.pt)\n\nUtility scripts:\n- calibrate_field.py: Field calibration tool\n- diagnose_team_assignment.py: Team assignment debugging\n- detection.py: Basic detection testing\n\nSample data:\n- Input videos (EES_Football.mp4 and parts)\n- Output statistics and visualizations\n- Field homography calibration data\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git push:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

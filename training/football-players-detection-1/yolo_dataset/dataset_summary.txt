@@ -1,0 +1,17 @@
+YOLO Dataset Summary
+==================================================
+
+Total images: 49
+Train: 34 images (69.4%)
+Val: 9 images (18.4%)
+Test: 6 images (12.2%)
+
+Classes (4):
+  0: ball
+  1: goal
+  2: goalkeeper
+  3: player
+
+Random seed: 42
+
+Dataset config: C:\Users\TobyHui\Desktop\Code\football\football_analysis\training\football-players-detection-1\yolo_dataset\dataset.yaml

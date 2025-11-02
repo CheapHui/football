@@ -53,23 +53,49 @@ class CameraMovementEstimator():
 
         for frame_num in range(1,len(frames)):
             frame_gray = cv2.cvtColor(frames[frame_num],cv2.COLOR_BGR2GRAY)
-            new_features, _,_ = cv2.calcOpticalFlowPyrLK(old_gray,frame_gray,old_features,None,**self.lk_params)
+
+            # If we don't have any good features, try to detect them on the previous frame
+            if old_features is None or getattr(old_features, 'size', 0) == 0:
+                old_features = cv2.goodFeaturesToTrack(old_gray, **self.features)
+
+            # If still no features, skip optical flow for this frame
+            if old_features is None or getattr(old_features, 'size', 0) == 0:
+                old_gray = frame_gray.copy()
+                # Attempt to detect features on the current frame for the next iteration
+                old_features = cv2.goodFeaturesToTrack(frame_gray, **self.features)
+                continue
+
+            # Compute optical flow; guard against failures
+            try:
+                new_features, status, err = cv2.calcOpticalFlowPyrLK(old_gray, frame_gray, old_features, None, **self.lk_params)
+            except Exception:
+                # If calcOpticalFlowPyrLK fails, re-detect features on current frame and continue
+                old_features = cv2.goodFeaturesToTrack(frame_gray, **self.features)
+                old_gray = frame_gray.copy()
+                continue
+
+            if new_features is None or getattr(new_features, 'size', 0) == 0:
+                # No new features found, re-detect on current frame
+                old_features = cv2.goodFeaturesToTrack(frame_gray, **self.features)
+                old_gray = frame_gray.copy()
+                continue
 
             max_distance = 0
             camera_movement_x, camera_movement_y = 0,0
 
-            for i, (new,old) in enumerate(zip(new_features,old_features)):
+            # Ensure we iterate only over matched points
+            for new, old in zip(new_features, old_features):
                 new_features_point = new.ravel()
                 old_features_point = old.ravel()
 
-                distance = measure_distance(new_features_point,old_features_point)
-                if distance>max_distance:
+                distance = measure_distance(new_features_point, old_features_point)
+                if distance > max_distance:
                     max_distance = distance
-                    camera_movement_x,camera_movement_y = measure_xy_distance(old_features_point, new_features_point ) 
-            
+                    camera_movement_x, camera_movement_y = measure_xy_distance(old_features_point, new_features_point)
+
             if max_distance > self.minimum_distance:
-                camera_movement[frame_num] = [camera_movement_x,camera_movement_y]
-                old_features = cv2.goodFeaturesToTrack(frame_gray,**self.features)
+                camera_movement[frame_num] = [camera_movement_x, camera_movement_y]
+                old_features = cv2.goodFeaturesToTrack(frame_gray, **self.features)
 
             old_gray = frame_gray.copy()
         

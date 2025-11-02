@@ -1,2 +1,49 @@
-*__pycahce__*
+# Python
+*__pycache__*
 *.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Videos (too large for GitHub)
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Model weights (large files - use Git LFS or external storage)
+training/runs/
+*.pt
+
+# Keep only essential model
+!models/best.pt
+
+# Output files
+output_videos/*.avi
+output_stats/
+
+# Stubs
+stubs/*.pkl
+
+# Temporary files
+*.tmp
+*.log
+nul
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/

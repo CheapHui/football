@@ -13,7 +13,7 @@ class SpeedAndDistance_Estimator():
 
         for object, object_tracks in tracks.items():
             if object == "ball" or object == "referees":
-                continue 
+                continue
             number_of_frames = len(object_tracks)
             for frame_num in range(0,number_of_frames, self.frame_window):
                 last_frame = min(frame_num+self.frame_window,number_of_frames-1 )
@@ -22,23 +22,44 @@ class SpeedAndDistance_Estimator():
                     if track_id not in object_tracks[last_frame]:
                         continue
 
-                    start_position = object_tracks[frame_num][track_id]['position_transformed']
-                    end_position = object_tracks[last_frame][track_id]['position_transformed']
+                    start_position = object_tracks[frame_num][track_id].get('position_transformed')
+                    end_position = object_tracks[last_frame][track_id].get('position_transformed')
 
+                    # Fallback: Use player-height-based calibration if homography unavailable
                     if start_position is None or end_position is None:
-                        continue
-                    
-                    distance_covered = measure_distance(start_position,end_position)
+                        # Try using scale factor from player height calibration
+                        start_scale = object_tracks[frame_num][track_id].get('scale_factor')
+                        end_scale = object_tracks[last_frame][track_id].get('scale_factor')
+
+                        if start_scale and end_scale:
+                            # Use pixel positions and average scale
+                            start_pos_px = object_tracks[frame_num][track_id].get('position_adjusted')
+                            end_pos_px = object_tracks[last_frame][track_id].get('position_adjusted')
+
+                            if start_pos_px and end_pos_px:
+                                # Calculate pixel distance
+                                pixel_distance = measure_distance(start_pos_px, end_pos_px)
+                                # Convert to meters using average scale
+                                avg_scale = (start_scale + end_scale) / 2
+                                distance_covered = pixel_distance / avg_scale
+                            else:
+                                continue
+                        else:
+                            continue
+                    else:
+                        # Use homography-based transformation (preferred)
+                        distance_covered = measure_distance(start_position,end_position)
+
                     time_elapsed = (last_frame-frame_num)/self.frame_rate
                     speed_meteres_per_second = distance_covered/time_elapsed
                     speed_km_per_hour = speed_meteres_per_second*3.6
 
                     if object not in total_distance:
                         total_distance[object]= {}
-                    
+
                     if track_id not in total_distance[object]:
                         total_distance[object][track_id] = 0
-                    
+
                     total_distance[object][track_id] += distance_covered
 
                     for frame_num_batch in range(frame_num,last_frame):

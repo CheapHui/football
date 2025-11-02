@@ -1,0 +1,25 @@
+{
+  "categories": [
+    {
+      "id": 0,
+      "name": "ball"
+    },
+    {
+      "id": 1,
+      "name": "goal"
+    },
+    {
+      "id": 2,
+      "name": "goalkeeper"
+    },
+    {
+      "id": 3,
+      "name": "player"
+    }
+  ],
+  "info": {
+    "year": 2025,
+    "version": "1.0",
+    "contributor": "Label Studio"
+  }
+}
